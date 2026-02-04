@@ -34,3 +34,26 @@ def list_backups(limit=20):
     return files[:limit]
 
 
+
+
+
+
+@frappe.whitelist()
+def download_backup(file_name):
+    file_name = os.path.basename(file_name)
+
+    backups_dir = frappe.get_site_path("private", "backups")
+    path = os.path.join(backups_dir, file_name)
+
+    if not os.path.isfile(path):
+        frappe.throw("Backup file not found")
+
+    with open(path, "rb") as f:
+        content = f.read()
+
+    frappe.response["filename"] = file_name
+    frappe.response["filecontent"] = content
+    frappe.response["type"] = "download"
+
+
+
